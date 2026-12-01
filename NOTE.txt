@@ -15,6 +15,10 @@ Open `script.js` and edit the `projects` list near the top. Each project support
   its visit count (see below). Leave it as `#` and the button reads "Coming soon".
 - `youtubeId`: the part after `v=` in a YouTube link, such as `dQw4w9WgXcQ`.
   Leave it empty and no trailer button is shown at all.
+- `studio`: `name`, `logo` and `url` for the studio the game was made with,
+  shown as a badge in the picture's top-right corner. Leave `name` empty for a
+  solo game and no badge is shown. Without a `logo` the badge shows the
+  studio's initials.
 - `title`, `year`, `status`, `description`, and `tags`
 - `category`: either `released` or `in-progress`. This drives the filter chips,
   the colour of the status badge, and the "games shipped" number in the hero.

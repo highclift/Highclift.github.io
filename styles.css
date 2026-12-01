@@ -1115,9 +1115,9 @@ h1 {
 
 .game-title-row {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
 }
 
 .game-title-row h3 {
@@ -1147,6 +1147,70 @@ h1 {
   line-height: 1.6;
   margin: 10px 0 17px;
   max-width: 440px;
+}
+
+/* The studio badge sits in the picture's top-right corner, level with the
+   status pill on the left. It is capped in width so the two never touch. */
+.studio-seal {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 170px);
+  padding: 2px 11px 2px 3px;
+  border-radius: 999px;
+  background: #060a14b8;
+  border: 1px solid #ffffff2e;
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+}
+
+.studio-link {
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.studio-link:hover {
+  border-color: #60a5fa99;
+  transform: translateY(-1px);
+}
+
+.studio-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.studio-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.studio-label {
+  color: var(--faint);
+  font: 7px var(--mono);
+  letter-spacing: 0.1em;
+}
+
+.studio-name {
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .roblox-stats {

@@ -6,6 +6,11 @@
   Leave youtubeId empty and the trailer button is hidden. Leave gameUrl empty
   (or "#") and the card says the game is still in development instead of
   opening Roblox.
+  studio: the studio the game was made with, shown as a badge in the top-right
+  corner of the picture.
+  name: the studio's name. Leave it empty and no badge is shown (solo games).
+  logo: a square picture such as "Images/my-studio.png". Leave it empty to
+  show the studio's initials instead. url: optional link, e.g. its Roblox group.
 */
 
 /*
@@ -36,6 +41,7 @@ const projects = [
     imageAlt: "Cafe Zone thumbnail — a social roleplay café",
     gameUrl: "https://www.roblox.com/id/games/70385018672502/Cafe-Zone",
     youtubeId: "",
+    studio: { name: "Highdream", logo: "Images/highdream.png", url: "https://www.roblox.com/id/communities/942925772/Highdream" },
   },
   {
     title: "Lumber Realm",
@@ -50,6 +56,7 @@ const projects = [
     imageAlt: "Lumber Realm thumbnail — a forest logging adventure",
     gameUrl: "https://www.roblox.com/id/games/77196616452886/Lumber-Realm",
     youtubeId: "",
+    studio: { name: "Highdream", logo: "Images/highdream.png", url: "https://www.roblox.com/id/communities/942925772/Highdream" },
   },
   {
     title: "Deep Sea Explorer",
@@ -64,6 +71,7 @@ const projects = [
     imageAlt: "Deep Sea Explorer thumbnail — an underwater diving adventure",
     gameUrl: "https://www.roblox.com/id/games/113909829646571/Become-a-Deep-Sea-Explorer",
     youtubeId: "",
+    studio: { name: "PlayCastle", logo: "Images/playcastle.png", url: "https://www.roblox.com/id/communities/1053899559/Play-Castle" },
   },
   {
     title: "Delivery Boss",
@@ -78,6 +86,7 @@ const projects = [
     imageAlt: "Delivery Boss thumbnail — a package delivery simulation",
     gameUrl: "https://www.roblox.com/id/games/124259204488421/Delivery-Boss",
     youtubeId: "",
+    studio: { name: "PlayCastle", logo: "Images/playcastle.png", url: "https://www.roblox.com/id/communities/1053899559/Play-Castle" },
   },
   {
     title: "Guard VS Robbers",
@@ -92,6 +101,7 @@ const projects = [
     imageAlt: "Guard VS Robbers thumbnail — guards chasing robbers through a mall",
     gameUrl: "",
     youtubeId: "",
+    studio: { name: "PlayCastle", logo: "Images/playcastle.png", url: "https://www.roblox.com/id/communities/1053899559/Play-Castle" },
   },
 ];
 
@@ -162,6 +172,31 @@ function renderContacts() {
 }
 
 /* Game cards -------------------------------------------------------------- */
+function studioInitials(name) {
+  const capitals = name.match(/[A-Z0-9]/g) ?? [];
+  const words = name.split(/\s+/).filter(Boolean);
+  const letters = capitals.length >= 2 ? capitals : words.map((word) => word[0]);
+  return (letters.length ? letters : [...name]).slice(0, 2).join("").toUpperCase();
+}
+
+function studioSeal(studio) {
+  const name = (typeof studio === "string" ? studio : studio?.name)?.trim();
+  if (!name) return "";
+
+  const logo = studio?.logo
+    ? `<img class="studio-logo" src="${esc(studio.logo)}" alt="" width="30" height="30" loading="lazy">`
+    : `<span class="studio-logo" aria-hidden="true">${esc(studioInitials(name))}</span>`;
+  const content = `${logo}<span class="studio-text"><span class="studio-label">STUDIO</span><span class="studio-name">${esc(
+    name,
+  )}</span></span>`;
+
+  return studio?.url
+    ? `<a class="studio-seal studio-link" href="${esc(
+        studio.url,
+      )}" target="_blank" rel="noopener noreferrer" aria-label="Studio: ${esc(name)} (opens in a new tab)">${content}</a>`
+    : `<div class="studio-seal">${content}</div>`;
+}
+
 function projectCard(project) {
   const playable = safeLink(project.gameUrl);
   const hasLink = playable !== "#";
@@ -212,6 +247,7 @@ function projectCard(project) {
   return `<article class="game-card" data-category="${esc(project.category)}" data-title="${title}"
     data-url="${hasLink ? esc(playable) : ""}">
     ${image}
+    ${studioSeal(project.studio)}
     <div class="game-info">
       <div class="game-title-row">${heading}<span class="game-year">${esc(project.year)}</span></div>
       <p>${esc(project.description)}</p>
@@ -276,11 +312,22 @@ function markCardStatsUnavailable() {
   });
 }
 
+// Counted from the first game going live, so the hero stat rolls over by itself
+// every 10 October instead of needing an edit.
+const CAREER_START = { year: 2024, month: 9, day: 10 };
+
+function yearsCreating(now = new Date()) {
+  const anniversary = new Date(now.getFullYear(), CAREER_START.month, CAREER_START.day);
+  const years = now.getFullYear() - CAREER_START.year;
+  return now < anniversary ? years - 1 : years;
+}
+
 // `settled` guards the loading skeleton: until the request finishes there is
 // nothing to show yet, so the placeholder has to stay put.
 function paintHeroStats(settled = false) {
   const shipped = projects.filter((project) => project.category === "released").length;
   document.querySelector("#stat-games").textContent = String(shipped).padStart(2, "0");
+  document.querySelector("#stat-years").textContent = String(yearsCreating());
 
   // Sum unique places, so two projects sharing a link cannot double-count.
   const totals = [...statsByPlaceId.values()];
@@ -409,7 +456,7 @@ function openLaunchPrompt(title, url) {
 // One listener on the grid, so cards re-rendered by a filter never need wiring.
 grid.addEventListener("click", (event) => {
   const card = event.target.closest(".game-card");
-  if (!card || event.target.closest(".video-button")) return;
+  if (!card || event.target.closest(".video-button, .studio-link")) return;
 
   // A deliberate ctrl/shift-click on a real link still opens the usual way.
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
